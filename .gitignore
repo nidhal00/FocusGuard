@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# Build outputs
+dist/
+out/
+build/
+.angular/
+
+# Environment
+.env
+.env.local
+.env.development
+.env.production
+
+# IDEs and Editors
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+
+# Databases
+*.sqlite
+*.sqlite3
+*.db
+*.db3
+focusguard.sqlite
+
+# OS generated files
+Thumbs.db

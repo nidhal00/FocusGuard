@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>FocusGuard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <!-- AUTH SCREEN -->
+  <div id="auth-screen" class="screen">
+    <div class="logo-area">
+      <div class="logo-icon">🛡️</div>
+      <h1 class="logo-text">FocusGuard</h1>
+      <p class="logo-sub">Your AI Productivity Shield</p>
+    </div>
+    <div class="auth-tabs">
+      <button class="tab-btn active" onclick="showTab('login')">Login</button>
+      <button class="tab-btn" onclick="showTab('register')">Sign Up</button>
+    </div>
+    <form id="login-form" class="auth-form" onsubmit="handleLogin(event)">
+      <div class="input-group"><span>✉️</span><input type="email" id="login-email" placeholder="Email" required /></div>
+      <div class="input-group"><span>🔒</span><input type="password" id="login-password" placeholder="Password" required /></div>
+      <button type="submit" class="btn-primary">Sign In</button>
+      <div id="auth-error" class="error-msg hidden"></div>
+    </form>
+    <form id="register-form" class="auth-form hidden" onsubmit="handleRegister(event)">
+      <div class="input-group"><span>👤</span><input type="text" id="reg-name" placeholder="Full Name" required /></div>
+      <div class="input-group"><span>✉️</span><input type="email" id="reg-email" placeholder="Email" required /></div>
+      <div class="input-group"><span>🔒</span><input type="password" id="reg-password" placeholder="Password" required minlength="6" /></div>
+      <button type="submit" class="btn-primary">Create Account</button>
+      <div id="reg-error" class="error-msg hidden"></div>
+    </form>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="app-screen" class="screen hidden">
+    <header class="app-header">
+      <span class="header-title">🛡️ FocusGuard</span>
+      <div>
+        <span id="user-plan" class="plan-badge">FREE</span>
+        <button class="icon-btn" onclick="logout()">⏻</button>
+      </div>
+    </header>
+    <nav class="nav-tabs">
+      <button class="nav-btn active" onclick="showPage('timer','nav-timer')" id="nav-timer">⏱️</button>
+      <button class="nav-btn" onclick="showPage('tasks','nav-tasks')" id="nav-tasks">✅</button>
+      <button class="nav-btn" onclick="showPage('block','nav-block')" id="nav-block">🚫</button>
+      <button class="nav-btn" onclick="showPage('stats','nav-stats')" id="nav-stats">📊</button>
+    </nav>
+
+    <!-- TIMER PAGE -->
+    <div id="page-timer" class="page">
+      <div class="timer-card">
+        <div class="timer-label" id="timer-mode-label">FOCUS TIME</div>
+        <div class="timer-ring-wrap">
+          <svg class="timer-ring" viewBox="0 0 200 200">
+            <circle class="ring-bg" cx="100" cy="100" r="88"/>
+            <circle class="ring-progress" id="ring-progress" cx="100" cy="100" r="88" stroke-dasharray="553" stroke-dashoffset="553"/>
+          </svg>
+          <div class="timer-display"><span id="timer-minutes">25</span>:<span id="timer-seconds">00</span></div>
+        </div>
+      </div>
+      <div class="duration-selector" id="duration-selector">
+        <button class="dur-btn active" onclick="setDuration(this,25)">25m</button>
+        <button class="dur-btn" onclick="setDuration(this,45)">45m</button>
+        <button class="dur-btn" onclick="setDuration(this,60)">60m</button>
+        <button class="dur-btn" onclick="setDuration(this,90)">90m</button>
+      </div>
+      <div class="timer-controls">
+        <button class="btn-control" id="btn-start" onclick="startFocus()">🚀 Start Focus</button>
+        <div class="secondary-controls hidden" id="secondary-controls">
+          <button class="btn-secondary" id="btn-pause" onclick="togglePause()">⏸ Pause</button>
+          <button class="btn-danger-sm" onclick="stopFocus()">⏹ Stop</button>
+        </div>
+      </div>
+      <div class="mini-stats">
+        <div class="mini-stat"><span class="mini-num" id="stat-sessions">0</span><span class="mini-label">Sessions</span></div>
+        <div class="mini-stat"><span class="mini-num" id="stat-minutes">0</span><span class="mini-label">Minutes</span></div>
+        <div class="mini-stat"><span class="mini-num" id="stat-score">—</span><span class="mini-label">Score</span></div>
+      </div>
+    </div>
+
+    <!-- TASKS PAGE -->
+    <div id="page-tasks" class="page hidden">
+      <div class="section-header"><h2>Tasks</h2><button class="btn-add" onclick="toggleAddTask()">+ Add</button></div>
+      <form id="add-task-form" class="add-form hidden" onsubmit="addTask(event)">
+        <input type="text" id="task-title" placeholder="Task title..." required />
+        <select id="task-priority"><option value="medium">Medium</option><option value="high">🔥 High</option><option value="low">Low</option></select>
+        <div class="form-row">
+          <button type="submit" class="btn-sm-primary">Add</button>
+          <button type="button" class="btn-sm-cancel" onclick="toggleAddTask()">Cancel</button>
+        </div>
+      </form>
+      <div id="tasks-list" class="tasks-list"><p class="empty-state">📋 No tasks yet.</p></div>
+    </div>
+
+    <!-- BLOCK PAGE -->
+    <div id="page-block" class="page hidden">
+      <div class="section-header"><h2>Blocked Sites</h2><button class="btn-add" onclick="toggleAddSite()">+ Add</button></div>
+      <form id="add-site-form" class="add-form hidden" onsubmit="addSite(event)">
+        <input type="text" id="site-domain" placeholder="e.g. youtube.com" required />
+        <select id="site-category"><option value="custom">Custom</option><option value="social">Social</option><option value="entertainment">Entertainment</option><option value="news">News</option></select>
+        <div class="form-row">
+          <button type="submit" class="btn-sm-primary">Block</button>
+          <button type="button" class="btn-sm-cancel" onclick="toggleAddSite()">Cancel</button>
+        </div>
+      </form>
+      <div class="presets-bar">
+        <span>Quick:</span>
+        <button class="preset-btn" onclick="addPreset('social')">📱 Social</button>
+        <button class="preset-btn" onclick="addPreset('entertainment')">🎬 Video</button>
+        <button class="preset-btn" onclick="addPreset('news')">📰 News</button>
+      </div>
+      <div id="blocked-list" class="blocked-list"><p class="empty-state">🚫 No blocked sites.</p></div>
+    </div>
+
+    <!-- STATS PAGE -->
+    <div id="page-stats" class="page hidden">
+      <div class="stats-grid">
+        <div class="stat-card blue"><div class="sc-icon">⏱️</div><div class="sc-num" id="sc-hours">0h</div><div class="sc-label">Focus Time</div></div>
+        <div class="stat-card green"><div class="sc-icon">✅</div><div class="sc-num" id="sc-done">0</div><div class="sc-label">Completed</div></div>
+        <div class="stat-card purple"><div class="sc-icon">🎯</div><div class="sc-num" id="sc-score">—</div><div class="sc-label">Score</div></div>
+        <div class="stat-card orange"><div class="sc-icon">🔥</div><div class="sc-num" id="sc-streak">0</div><div class="sc-label">Streak</div></div>
+      </div>
+      <div class="weekly-chart"><h3>This Week</h3><div id="weekly-bars" class="bar-chart"></div></div>
+      <a class="dashboard-link" href="http://localhost:4200" target="_blank">📊 Open Full Dashboard →</a>
+    </div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

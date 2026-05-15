@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: focusguard-db
+    environment:
+      POSTGRES_USER: focususer
+      POSTGRES_PASSWORD: focuspassword
+      POSTGRES_DB: focusguard
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  backend:
+    build: ./backend
+    container_name: focusguard-api
+    ports:
+      - "3000:3000"
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USERNAME: focususer
+      DB_PASSWORD: focuspassword
+      DB_NAME: focusguard
+      JWT_SECRET: super_secret_focus_guard_key_2026
+    depends_on:
+      - db
+
+  dashboard:
+    build: ./dashboard
+    container_name: focusguard-web
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
