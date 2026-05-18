@@ -39,4 +39,13 @@ export class AuthService {
   }
 
   getMe(): Observable<any> { return this.http.get(`${API}/auth/me`); }
+  
+  refreshUser(): Observable<any> {
+    return this.getMe().pipe(
+      tap(user => {
+        localStorage.setItem('fg_user', JSON.stringify(user));
+        this.userSubject.next(user);
+      })
+    );
+  }
 }

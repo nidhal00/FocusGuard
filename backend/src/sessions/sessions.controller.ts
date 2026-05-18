@@ -1,4 +1,14 @@
-import { Controller, Get, Post, Patch, Delete, Param, Body, UseGuards, Request } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Patch,
+  Delete,
+  Param,
+  Body,
+  UseGuards,
+  Request,
+} from '@nestjs/common';
 import { SessionsService } from './sessions.service';
 import { CreateSessionDto } from './dto/create-session.dto';
 import { UpdateSessionDto } from './dto/update-session.dto';
@@ -35,7 +45,11 @@ export class SessionsController {
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Request() req, @Body() dto: UpdateSessionDto) {
+  update(
+    @Param('id') id: string,
+    @Request() req,
+    @Body() dto: UpdateSessionDto,
+  ) {
     return this.sessionsService.update(id, req.user.id, dto);
   }
 

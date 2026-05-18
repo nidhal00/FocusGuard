@@ -18,6 +18,7 @@ export const routes: Routes = [
       { path: 'tasks', loadComponent: () => import('./pages/tasks/tasks.component').then(m => m.TasksComponent) },
       { path: 'blocked', loadComponent: () => import('./pages/blocked/blocked.component').then(m => m.BlockedComponent) },
       { path: 'stats', loadComponent: () => import('./pages/stats/stats.component').then(m => m.StatsComponent) },
+      { path: 'team', loadComponent: () => import('./pages/team/team').then(m => m.TeamComponent) },
       { path: 'profile', loadComponent: () => import('./pages/profile/profile.component').then(m => m.ProfileComponent) },
     ],
   },

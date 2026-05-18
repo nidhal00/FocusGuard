@@ -14,6 +14,8 @@ import { BlockedSite } from './blocked-sites/entities/blocked-site.entity';
 import { Statistic } from './statistics/entities/statistic.entity';
 import { EventsModule } from './events/events.module';
 import { SubscriptionsModule } from './subscriptions/subscriptions.module';
+import { Workspace } from './workspaces/entities/workspace.entity';
+import { WorkspacesModule } from './workspaces/workspaces.module';
 
 @Module({
   imports: [
@@ -26,7 +28,14 @@ import { SubscriptionsModule } from './subscriptions/subscriptions.module';
           type: isProd ? 'postgres' : 'sqlite',
           url: isProd ? config.get('DATABASE_URL') : undefined,
           database: isProd ? undefined : 'focusguard.sqlite',
-          entities: [User, FocusSession, Task, BlockedSite, Statistic],
+          entities: [
+            User,
+            FocusSession,
+            Task,
+            BlockedSite,
+            Statistic,
+            Workspace,
+          ],
           synchronize: !isProd, // NEVER sync in prod, use migrations
           logging: false,
         };
@@ -41,6 +50,7 @@ import { SubscriptionsModule } from './subscriptions/subscriptions.module';
     StatisticsModule,
     EventsModule,
     SubscriptionsModule,
+    WorkspacesModule,
   ],
 })
 export class AppModule {}

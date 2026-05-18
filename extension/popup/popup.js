@@ -86,7 +86,6 @@ function showApp() {
   hide($('auth-screen'));
   show($('app-screen'));
   const user = JSON.parse(localStorage.getItem('fg_user') || '{}');
-  if (user.plan) $('user-plan').textContent = user.plan.toUpperCase();
   // Also sync token to chrome storage for service worker
   chrome.storage.local.set({ token: getToken() });
   loadPage('timer');

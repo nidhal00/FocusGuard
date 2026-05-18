@@ -19,11 +19,15 @@ export class PlanGuard implements CanActivate {
     // Logic: Free users have limits on certain actions
     // For example, if this is a 'create-session' action, check if they exceeded daily limit
     // Here we just check the plan type for simplicity if the route is marked @ProOnly()
-    
-    const isProOnly = this.reflector.get<boolean>('proOnly', context.getHandler());
-    if (isProOnly && user.plan !== 'pro') {
-      throw new ForbiddenException('This feature requires a FocusGuard Pro subscription.');
-    }
+
+    const isProOnly = this.reflector.get<boolean>(
+      'proOnly',
+      context.getHandler(),
+    );
+    // ALL FEATURES ARE NOW FREE
+    // if (isProOnly && user.plan !== 'pro') {
+    //   throw new ForbiddenException('This feature requires a FocusGuard Pro subscription.');
+    // }
 
     return true;
   }

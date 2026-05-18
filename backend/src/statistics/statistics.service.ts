@@ -5,13 +5,21 @@ import { Statistic } from './entities/statistic.entity';
 
 @Injectable()
 export class StatisticsService {
-  constructor(@InjectRepository(Statistic) private repo: Repository<Statistic>) {}
+  constructor(
+    @InjectRepository(Statistic) private repo: Repository<Statistic>,
+  ) {}
 
   async getDaily(userId: string) {
     const today = new Date().toISOString().split('T')[0];
-    return this.repo.findOne({ where: { userId, date: today } }) ?? {
-      date: today, totalFocusMinutes: 0, sessionsCount: 0, tasksCompleted: 0, productivityScore: 0,
-    };
+    return (
+      this.repo.findOne({ where: { userId, date: today } }) ?? {
+        date: today,
+        totalFocusMinutes: 0,
+        sessionsCount: 0,
+        tasksCompleted: 0,
+        productivityScore: 0,
+      }
+    );
   }
 
   async getWeekly(userId: string) {
@@ -35,7 +43,9 @@ export class StatisticsService {
     return this.repo
       .createQueryBuilder('s')
       .where('s.userId = :userId', { userId })
-      .andWhere('s.date >= :start', { start: start.toISOString().split('T')[0] })
+      .andWhere('s.date >= :start', {
+        start: start.toISOString().split('T')[0],
+      })
       .orderBy('s.date', 'ASC')
       .getMany();
   }
@@ -54,7 +64,10 @@ export class StatisticsService {
     const avg = weekly.length
       ? weekly.reduce((a, s) => a + s.productivityScore, 0) / weekly.length
       : 0;
-    return { score: +avg.toFixed(1), label: avg >= 80 ? '🔥 Elite' : avg >= 60 ? '⭐ Good' : '📈 Building' };
+    return {
+      score: +avg.toFixed(1),
+      label: avg >= 80 ? '🔥 Elite' : avg >= 60 ? '⭐ Good' : '📈 Building',
+    };
   }
 
   async upsertToday(userId: string, data: Partial<Statistic>) {

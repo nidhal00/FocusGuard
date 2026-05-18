@@ -5,14 +5,22 @@ import { BlockedSite } from './entities/blocked-site.entity';
 import { CreateBlockedSiteDto } from './dto/create-blocked-site.dto';
 
 const PRESETS = {
-  social: ['facebook.com', 'instagram.com', 'twitter.com', 'tiktok.com', 'snapchat.com'],
+  social: [
+    'facebook.com',
+    'instagram.com',
+    'twitter.com',
+    'tiktok.com',
+    'snapchat.com',
+  ],
   entertainment: ['youtube.com', 'netflix.com', 'twitch.tv', 'reddit.com'],
   news: ['bbc.com', 'cnn.com', 'lemonde.fr', 'huffpost.com'],
 };
 
 @Injectable()
 export class BlockedSitesService {
-  constructor(@InjectRepository(BlockedSite) private repo: Repository<BlockedSite>) {}
+  constructor(
+    @InjectRepository(BlockedSite) private repo: Repository<BlockedSite>,
+  ) {}
 
   async create(userId: string, dto: CreateBlockedSiteDto) {
     const site = this.repo.create({ userId, ...dto });

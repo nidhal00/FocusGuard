@@ -9,7 +9,9 @@ export class UsersService {
   constructor(@InjectRepository(User) private repo: Repository<User>) {}
 
   async findAll() {
-    return this.repo.find({ select: ['id', 'name', 'email', 'plan', 'isVerified', 'createdAt'] });
+    return this.repo.find({
+      select: ['id', 'name', 'email', 'plan', 'isVerified', 'createdAt'],
+    });
   }
 
   async findOne(id: string) {

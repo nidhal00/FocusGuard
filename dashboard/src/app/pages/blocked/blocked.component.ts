@@ -2,56 +2,107 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { BlockedSitesService } from '../../services/api.services';
+import { LucideAngularModule, Ban, Plus, X, Globe, Smartphone, Film, Newspaper, Trash2, ToggleLeft, ToggleRight } from 'lucide-angular';
 
 @Component({
-  selector: 'app-blocked', standalone: true, imports: [CommonModule, FormsModule],
+  selector: 'app-blocked', standalone: true, imports: [CommonModule, FormsModule, LucideAngularModule],
   template: `
-    <div>
-      <div class="flex-between mb-6">
-        <div><h1 class="page-title">🚫 Blocked Sites</h1><p class="page-subtitle">{{ sites.length }} sites blocked · {{ activeSites }} active</p></div>
-        <button class="btn-primary" (click)="showCreate=!showCreate">+ Add Site</button>
+    <div class="max-w-5xl animate-in fade-in duration-500">
+      <div class="flex items-center justify-between mb-8">
+        <div>
+          <h1 class="text-3xl font-bold text-slate-100 flex items-center gap-3">
+            <lucide-icon [img]="Ban" [size]="28" class="text-red-500"></lucide-icon> Blocked Sites
+          </h1>
+          <p class="text-slate-400 mt-1">{{ sites.length }} sites blocked · {{ activeSites }} active</p>
+        </div>
+        <button class="bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white font-bold py-2.5 px-5 rounded-xl shadow-lg shadow-red-500/20 transition-all hover:-translate-y-0.5 flex items-center gap-2" (click)="showCreate=!showCreate">
+          <lucide-icon [img]="Plus" [size]="18"></lucide-icon> Add Site
+        </button>
       </div>
-      <div class="card mb-4" *ngIf="showCreate">
-        <div class="form-row">
-          <div class="field"><label>Domain</label><input [(ngModel)]="newSite.domain" placeholder="e.g. youtube.com" /></div>
-          <div class="field"><label>Category</label>
-            <select [(ngModel)]="newSite.category"><option value="custom">Custom</option><option value="social">Social</option><option value="entertainment">Entertainment</option><option value="news">News</option></select>
+
+      <div class="bg-surface border border-border rounded-2xl p-6 mb-8 shadow-sm animate-in slide-in-from-top-4" *ngIf="showCreate">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+          <div>
+            <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Domain</label>
+            <input class="w-full bg-background border border-border rounded-lg px-4 py-2.5 text-sm text-slate-200 focus:border-red-500 focus:ring-1 focus:ring-red-500 transition-all outline-none placeholder:text-slate-500" [(ngModel)]="newSite.domain" placeholder="e.g. youtube.com" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Category</label>
+            <select class="w-full bg-background border border-border rounded-lg px-4 py-2.5 text-sm text-slate-200 focus:border-red-500 focus:ring-1 focus:ring-red-500 transition-all outline-none" [(ngModel)]="newSite.category">
+              <option value="custom">Custom</option>
+              <option value="social">Social</option>
+              <option value="entertainment">Entertainment</option>
+              <option value="news">News</option>
+            </select>
           </div>
         </div>
-        <div style="display:flex;gap:10px;margin-top:12px">
-          <button class="btn-primary" (click)="addSite()">Block Site</button>
-          <button class="btn-ghost" (click)="showCreate=false">Cancel</button>
+        <div class="flex items-center gap-3">
+          <button class="bg-red-600 hover:bg-red-500 text-white font-bold py-2 px-6 rounded-lg transition-colors flex items-center gap-2" (click)="addSite()">
+            <lucide-icon [img]="Ban" [size]="16"></lucide-icon> Block Site
+          </button>
+          <button class="bg-transparent hover:bg-surface-hover text-slate-400 hover:text-slate-200 font-medium py-2 px-6 rounded-lg transition-colors" (click)="showCreate=false">
+            Cancel
+          </button>
         </div>
       </div>
-      <div class="presets-section mb-6">
-        <p style="font-size:12px;color:#64748b;margin-bottom:10px;">⚡ Quick presets:</p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="preset-btn" (click)="addPreset('social')">📱 Social Media</button>
-          <button class="preset-btn" (click)="addPreset('entertainment')">🎬 Entertainment</button>
-          <button class="preset-btn" (click)="addPreset('news')">📰 News Sites</button>
+
+      <div class="mb-8">
+        <p class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3 flex items-center gap-2"><lucide-icon [img]="Globe" [size]="14"></lucide-icon> Quick presets</p>
+        <div class="flex flex-wrap gap-3">
+          <button class="flex items-center gap-2 px-4 py-2 bg-surface hover:bg-surface-hover border border-border hover:border-primary-500/50 rounded-full text-sm font-medium text-slate-300 hover:text-primary-400 transition-colors shadow-sm" (click)="addPreset('social')">
+            <lucide-icon [img]="Smartphone" [size]="14"></lucide-icon> Social Media
+          </button>
+          <button class="flex items-center gap-2 px-4 py-2 bg-surface hover:bg-surface-hover border border-border hover:border-purple-500/50 rounded-full text-sm font-medium text-slate-300 hover:text-purple-400 transition-colors shadow-sm" (click)="addPreset('entertainment')">
+            <lucide-icon [img]="Film" [size]="14"></lucide-icon> Entertainment
+          </button>
+          <button class="flex items-center gap-2 px-4 py-2 bg-surface hover:bg-surface-hover border border-border hover:border-sky-500/50 rounded-full text-sm font-medium text-slate-300 hover:text-sky-400 transition-colors shadow-sm" (click)="addPreset('news')">
+            <lucide-icon [img]="Newspaper" [size]="14"></lucide-icon> News Sites
+          </button>
         </div>
       </div>
-      <div class="card">
-        <div *ngIf="sites.length===0" class="empty"><span class="empty-icon">🚫</span>No blocked sites yet.</div>
-        <div class="sites-grid" *ngIf="sites.length>0">
-          <div *ngFor="let s of sites" class="site-card" [class.inactive]="!s.isActive">
-            <div class="site-header">
-              <div>
-                <div class="site-domain">{{ s.domain }}</div>
-                <span class="badge badge-free">{{ s.category }}</span>
+
+      <div class="bg-surface border border-border rounded-2xl overflow-hidden shadow-sm">
+        <div *ngIf="sites.length===0" class="p-16 text-center text-slate-500 text-sm flex flex-col items-center">
+          <lucide-icon [img]="Ban" [size]="48" class="mb-4 opacity-20"></lucide-icon>
+          <span class="font-medium">No blocked sites yet.</span>
+          <span class="text-slate-600 mt-1">Add sites manually or use a preset to stay focused!</span>
+        </div>
+        
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 p-6" *ngIf="sites.length>0">
+          <div *ngFor="let s of sites" class="bg-surface-hover border rounded-xl p-4 transition-all group flex flex-col justify-between" [ngClass]="s.isActive ? 'border-border hover:border-red-500/30 shadow-sm' : 'border-border/50 opacity-60'">
+            <div class="flex items-start justify-between mb-4">
+              <div class="flex items-center gap-2 overflow-hidden mr-2">
+                <lucide-icon [img]="Globe" [size]="16" [ngClass]="s.isActive ? 'text-red-500' : 'text-slate-500'"></lucide-icon>
+                <span class="text-sm font-bold text-slate-200 font-mono truncate" [title]="s.domain">{{ s.domain }}</span>
               </div>
-              <div style="display:flex;gap:6px;align-items:center;">
-                <button class="toggle-btn" (click)="toggle(s.id)">{{ s.isActive ? '🟢' : '⚪' }}</button>
-                <button class="btn-danger" (click)="remove(s.id)">✕</button>
-              </div>
+              <button class="text-slate-500 hover:text-slate-300 transition-colors" (click)="toggle(s.id)" [title]="s.isActive ? 'Disable' : 'Enable'">
+                <lucide-icon [img]="s.isActive ? ToggleRight : ToggleLeft" [size]="24" [ngClass]="s.isActive ? 'text-green-500' : 'text-slate-500'"></lucide-icon>
+              </button>
+            </div>
+            
+            <div class="flex items-center justify-between mt-auto">
+              <span class="px-2.5 py-1 bg-background border border-border rounded text-[10px] font-bold text-slate-400 uppercase tracking-wider">{{ s.category }}</span>
+              <button class="w-8 h-8 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-500 flex items-center justify-center transition-colors border border-red-500/20 opacity-0 group-hover:opacity-100" (click)="remove(s.id)" title="Remove Site">
+                <lucide-icon [img]="Trash2" [size]="14"></lucide-icon>
+              </button>
             </div>
           </div>
         </div>
       </div>
     </div>`,
-  styles: [`.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;}.field{display:flex;flex-direction:column;gap:6px;}.field label{font-size:11px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:0.5px;}.preset-btn{padding:8px 16px;background:#1a1a35;border:1px solid #2a2a55;border-radius:999px;color:#94a3b8;font-size:12px;cursor:pointer;transition:all 0.2s;font-family:'Inter',sans-serif;}.preset-btn:hover{border-color:#6366f1;color:#818cf8;}.sites-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;}.site-card{background:#12122a;border:1px solid #2a2a55;border-radius:12px;padding:16px;transition:all 0.2s;}.site-card:hover{border-color:#35356a;}.site-card.inactive{opacity:0.5;}.site-header{display:flex;align-items:center;justify-content:space-between;}.site-domain{font-size:14px;font-weight:600;color:#e2e8f0;font-family:monospace;margin-bottom:4px;}.toggle-btn{background:none;border:none;font-size:20px;cursor:pointer;padding:2px;}`]
+  styles: []
 })
 export class BlockedComponent implements OnInit {
+  readonly Ban = Ban;
+  readonly Plus = Plus;
+  readonly X = X;
+  readonly Globe = Globe;
+  readonly Smartphone = Smartphone;
+  readonly Film = Film;
+  readonly Newspaper = Newspaper;
+  readonly Trash2 = Trash2;
+  readonly ToggleLeft = ToggleLeft;
+  readonly ToggleRight = ToggleRight;
   sites: any[] = []; showCreate = false;
   newSite = { domain: '', category: 'custom' };
   constructor(private svc: BlockedSitesService) {}

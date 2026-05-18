@@ -1,6 +1,11 @@
 import {
-  Entity, PrimaryGeneratedColumn, Column,
-  CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn,
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  ManyToOne,
+  JoinColumn,
 } from 'typeorm';
 import { User } from '../../users/entities/user.entity';
 import { FocusSession } from '../../sessions/entities/session.entity';
@@ -17,7 +22,10 @@ export class Task {
   @Column()
   userId: string;
 
-  @ManyToOne(() => FocusSession, (s) => s.tasks, { nullable: true, onDelete: 'SET NULL' })
+  @ManyToOne(() => FocusSession, (s) => s.tasks, {
+    nullable: true,
+    onDelete: 'SET NULL',
+  })
   @JoinColumn({ name: 'session_id' })
   session: FocusSession;
 

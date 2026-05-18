@@ -15,7 +15,10 @@ import { User } from '../users/entities/user.entity';
     JwtModule.registerAsync({
       imports: [ConfigModule],
       useFactory: (config: ConfigService) => ({
-        secret: config.get('JWT_SECRET', 'focusguard_super_secret_jwt_key_2026'),
+        secret: config.get(
+          'JWT_SECRET',
+          'focusguard_super_secret_jwt_key_2026',
+        ),
         signOptions: { expiresIn: config.get('JWT_EXPIRES_IN', '7d') },
       }),
       inject: [ConfigService],

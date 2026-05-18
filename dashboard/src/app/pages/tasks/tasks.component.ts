@@ -2,50 +2,90 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TasksService } from '../../services/api.services';
+import { LucideAngularModule, CheckCircle, Plus, X, Trash2, Check, ListTodo } from 'lucide-angular';
 
 @Component({
-  selector: 'app-tasks', standalone: true, imports: [CommonModule, FormsModule],
+  selector: 'app-tasks', standalone: true, imports: [CommonModule, FormsModule, LucideAngularModule],
   template: `
-    <div>
-      <div class="flex-between mb-6">
-        <div><h1 class="page-title">✅ Tasks</h1><p class="page-subtitle">{{ pending }} pending · {{ done }} completed</p></div>
-        <button class="btn-primary" (click)="showCreate=!showCreate">+ New Task</button>
+    <div class="animate-in fade-in duration-500 max-w-5xl">
+      <div class="flex items-center justify-between mb-8">
+        <div>
+          <h1 class="text-3xl font-bold text-slate-100 flex items-center gap-3">
+            <lucide-icon [img]="ListTodo" [size]="28" class="text-primary-500"></lucide-icon> Tasks
+          </h1>
+          <p class="text-slate-400 mt-1">{{ pending }} pending · {{ done }} completed</p>
+        </div>
+        <button class="bg-gradient-to-r from-primary-600 to-accent-600 hover:from-primary-500 hover:to-accent-500 text-white font-bold py-2.5 px-5 rounded-xl shadow-lg shadow-primary-500/20 transition-all hover:-translate-y-0.5 flex items-center gap-2" (click)="showCreate=!showCreate">
+          <lucide-icon [img]="Plus" [size]="18"></lucide-icon> New Task
+        </button>
       </div>
-      <div class="card mb-6" *ngIf="showCreate">
-        <div class="form-row">
-          <div class="field"><label>Title</label><input [(ngModel)]="newTask.title" placeholder="Task title..." /></div>
-          <div class="field"><label>Priority</label>
-            <select [(ngModel)]="newTask.priority"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select>
+
+      <div class="bg-surface border border-border rounded-2xl p-6 mb-8 shadow-sm animate-in slide-in-from-top-4" *ngIf="showCreate">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+          <div>
+            <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Title</label>
+            <input class="w-full bg-background border border-border rounded-lg px-4 py-2.5 text-sm text-slate-200 focus:border-primary-500 focus:ring-1 focus:ring-primary-500 transition-all outline-none placeholder:text-slate-500" [(ngModel)]="newTask.title" placeholder="What needs to be done?" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Priority</label>
+            <select class="w-full bg-background border border-border rounded-lg px-4 py-2.5 text-sm text-slate-200 focus:border-primary-500 focus:ring-1 focus:ring-primary-500 transition-all outline-none" [(ngModel)]="newTask.priority">
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+            </select>
           </div>
         </div>
-        <div style="display:flex;gap:10px;margin-top:12px">
-          <button class="btn-primary" (click)="createTask()">Add Task</button>
-          <button class="btn-ghost" (click)="showCreate=false">Cancel</button>
+        <div class="flex items-center gap-3">
+          <button class="bg-primary-600 hover:bg-primary-500 text-white font-bold py-2 px-6 rounded-lg transition-colors flex items-center gap-2" (click)="createTask()">
+            <lucide-icon [img]="Plus" [size]="16"></lucide-icon> Add Task
+          </button>
+          <button class="bg-transparent hover:bg-surface-hover text-slate-400 hover:text-slate-200 font-medium py-2 px-6 rounded-lg transition-colors" (click)="showCreate=false">
+            Cancel
+          </button>
         </div>
       </div>
-      <div class="filter-tabs mb-4">
-        <button [class.active]="filter==='all'" (click)="filter='all'">All</button>
-        <button [class.active]="filter==='pending'" (click)="filter='pending'">Pending</button>
-        <button [class.active]="filter==='done'" (click)="filter='done'">Done</button>
+
+      <div class="flex p-1 bg-surface-hover rounded-xl w-fit mb-6 border border-border">
+        <button class="px-5 py-2 text-sm font-medium rounded-lg transition-colors" [ngClass]="filter==='all' ? 'bg-gradient-to-r from-primary-500 to-accent-500 text-white shadow-md' : 'text-slate-400 hover:text-slate-200'" (click)="filter='all'">All</button>
+        <button class="px-5 py-2 text-sm font-medium rounded-lg transition-colors" [ngClass]="filter==='pending' ? 'bg-gradient-to-r from-primary-500 to-accent-500 text-white shadow-md' : 'text-slate-400 hover:text-slate-200'" (click)="filter='pending'">Pending</button>
+        <button class="px-5 py-2 text-sm font-medium rounded-lg transition-colors" [ngClass]="filter==='done' ? 'bg-gradient-to-r from-primary-500 to-accent-500 text-white shadow-md' : 'text-slate-400 hover:text-slate-200'" (click)="filter='done'">Done</button>
       </div>
-      <div class="tasks-grid">
-        <div *ngFor="let t of filteredTasks" class="task-card" [class.completed]="t.isCompleted">
-          <div class="task-header">
-            <span class="priority-pill priority-{{t.priority}}">{{ t.priority }}</span>
-            <div style="display:flex;gap:6px">
-              <button *ngIf="!t.isCompleted" class="btn-sm-green" (click)="completeTask(t.id)">✓</button>
-              <button class="btn-danger" (click)="deleteTask(t.id)">✕</button>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div *ngFor="let t of filteredTasks" class="bg-surface border border-border rounded-xl p-5 hover:border-primary-500/30 hover:-translate-y-1 transition-all group shadow-sm flex flex-col" [ngClass]="{'opacity-60 grayscale-[0.5]': t.isCompleted}">
+          <div class="flex items-start justify-between mb-4">
+            <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border"
+                  [ngClass]="{'bg-red-500/10 text-red-500 border-red-500/20': t.priority==='high', 'bg-amber-500/10 text-amber-500 border-amber-500/20': t.priority==='medium', 'bg-green-500/10 text-green-500 border-green-500/20': t.priority==='low'}">
+              {{ t.priority }}
+            </span>
+            <div class="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+              <button *ngIf="!t.isCompleted" class="w-8 h-8 rounded-lg bg-green-500/10 hover:bg-green-500/20 text-green-500 flex items-center justify-center transition-colors border border-green-500/20" (click)="completeTask(t.id)" title="Complete Task">
+                <lucide-icon [img]="Check" [size]="16"></lucide-icon>
+              </button>
+              <button class="w-8 h-8 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-500 flex items-center justify-center transition-colors border border-red-500/20" (click)="deleteTask(t.id)" title="Delete Task">
+                <lucide-icon [img]="Trash2" [size]="16"></lucide-icon>
+              </button>
             </div>
           </div>
-          <h3 class="task-title" [class.done]="t.isCompleted">{{ t.title }}</h3>
-          <span class="text-muted">{{ t.createdAt | date:'MMM d' }}</span>
+          <h3 class="text-base font-bold text-slate-200 mb-4 flex-1" [ngClass]="{'line-through text-slate-500': t.isCompleted}">{{ t.title }}</h3>
+          <div class="text-xs text-slate-500 font-medium">{{ t.createdAt | date:'MMM d, y' }}</div>
         </div>
-        <div *ngIf="filteredTasks.length===0" class="empty" style="grid-column:1/-1"><span class="empty-icon">📋</span>No tasks found.</div>
+        
+        <div *ngIf="filteredTasks.length===0" class="col-span-full py-16 flex flex-col items-center justify-center text-slate-500 border border-dashed border-border rounded-2xl bg-surface-hover/30">
+          <lucide-icon [img]="CheckCircle" [size]="48" class="mb-4 opacity-20"></lucide-icon>
+          <span class="text-sm font-medium">No tasks found.</span>
+        </div>
       </div>
     </div>`,
-  styles: [`.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;}.field{display:flex;flex-direction:column;gap:6px;}.field label{font-size:11px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:0.5px;}.filter-tabs{display:flex;gap:0;background:#12122a;border-radius:10px;padding:4px;width:fit-content;}.filter-tabs button{padding:8px 16px;border:none;background:none;color:#64748b;font-size:12px;font-weight:500;border-radius:7px;cursor:pointer;transition:all 0.2s;font-family:'Inter',sans-serif;}.filter-tabs button.active{background:linear-gradient(135deg,#6366f1,#8b5cf6);color:white;}.tasks-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;}.task-card{background:#1a1a35;border:1px solid #2a2a55;border-radius:16px;padding:18px;transition:all 0.2s;}.task-card:hover{border-color:#35356a;transform:translateY(-2px);}.task-card.completed{opacity:0.6;}.task-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}.priority-pill{font-size:10px;font-weight:700;text-transform:uppercase;padding:3px 10px;border-radius:999px;}.priority-high{background:rgba(239,68,68,0.15);color:#f87171;border:1px solid rgba(239,68,68,0.3);}.priority-medium{background:rgba(245,158,11,0.15);color:#fbbf24;border:1px solid rgba(245,158,11,0.3);}.priority-low{background:rgba(34,197,94,0.15);color:#4ade80;border:1px solid rgba(34,197,94,0.3);}.task-title{font-size:14px;font-weight:600;color:#e2e8f0;margin-bottom:6px;}.task-title.done{text-decoration:line-through;color:#475569;}.btn-sm-green{padding:5px 10px;background:rgba(34,197,94,0.15);border:1px solid rgba(34,197,94,0.3);border-radius:6px;color:#4ade80;font-size:11px;cursor:pointer;font-family:'Inter',sans-serif;}`]
+  styles: []
 })
 export class TasksComponent implements OnInit {
+  readonly ListTodo = ListTodo;
+  readonly Plus = Plus;
+  readonly Check = Check;
+  readonly CheckCircle = CheckCircle;
+  readonly Trash2 = Trash2;
+  readonly X = X;
   tasks: any[] = []; filter = 'all'; showCreate = false;
   newTask: any = { title: '', priority: 'medium' };
   constructor(private svc: TasksService) {}

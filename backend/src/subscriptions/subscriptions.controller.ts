@@ -1,4 +1,11 @@
-import { Controller, Post, UseGuards, Req, Headers, RawBodyRequest } from '@nestjs/common';
+import {
+  Controller,
+  Post,
+  UseGuards,
+  Req,
+  Headers,
+  RawBodyRequest,
+} from '@nestjs/common';
 import { SubscriptionsService } from './subscriptions.service';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { Request } from 'express';
@@ -16,7 +23,7 @@ export class SubscriptionsController {
   @Post('webhook')
   async handleWebhook(
     @Headers('stripe-signature') signature: string,
-    @Req() req: RawBodyRequest<Request>,
+    @Req() req: any,
   ) {
     return this.svc.handleWebhook(signature, req.rawBody);
   }
